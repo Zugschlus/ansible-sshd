@@ -201,6 +201,18 @@
     label: "{{ item }}"
   when: __item_is_defined | bool
 
+- name: Assert sshd_explicit_host_key_types is valid
+  ansible.builtin.assert:
+    that:
+      - item.key is match('[a-z0-9-]+$')
+      - item.value is mapping
+      - >-
+        item.value.bits | d('') in ['none', 'required']
+        or (item.value.bits | d('') is sequence and item.value.bits | d('') is not string)
+    fail_msg: >-
+      Invalid sshd_explicit_host_key_types entry {{ item.key }}, see README.md
+  loop: "{{ sshd_explicit_host_key_types | dict2items }}"
+
 - name: Assert sshd_explicit_host_keys is a list
   ansible.builtin.assert:
     that:
@@ -218,13 +230,15 @@
       - item.state | d('present') in ['present', 'retiring', 'absent', 'dontlist']
       - >-
         item.state | d('present') != 'present'
-        or (item.type | d('') == 'ed25519' and item.bits is not defined)
-        or (item.type | d('') == 'rsa' and item.bits | d(0) | int > 0)
-        or (item.type | d('') == 'ecdsa' and item.bits | d(0) | int in [256, 384, 521])
+        or (item.type | d('') in __sshd_hostkey_types
+            and ((__sshd_hostkey_types[item.type].bits == 'none' and item.bits is not defined)
+              or (__sshd_hostkey_types[item.type].bits == 'required' and item.bits | d(0) | int > 0)
+              or (__sshd_hostkey_types[item.type].bits not in ['none', 'required']
+                  and item.bits | d(0) | int in __sshd_hostkey_types[item.type].bits)))
     fail_msg: >-
       Invalid sshd_explicit_host_keys item {{ item }}. Allowed keys are path
-      (absolute), type, bits and state. A present key needs type ed25519
-      (without bits), rsa (with bits) or ecdsa (bits 256, 384 or 521).
+      (absolute), type, bits and state. A present key needs a known type and
+      matching bits, known types: {{ __sshd_hostkey_types }}
   loop: "{{ sshd_explicit_host_keys }}"
 
 - name: Assert sshd_explicit_host_keys paths are unique
