@@ -79,5 +79,35 @@
           ansible.builtin.assert:
             that: "'Unreachable' not in ansible_failed_task.name"
 
+    - name: Remove PQC named key
+      ansible.builtin.file:
+        path: /tmp/ssh_host_mldsa44_ed25519_key
+        state: absent
+
+    - name: Let the role guess the type from a PQC file name
+      block:
+        - name: Configure sshd with a PQC named HostKey
+          ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+          vars:
+            sshd_config:
+              HostKey: /tmp/ssh_host_mldsa44_ed25519_key
+      rescue:
+        - name: Note that this OpenSSH cannot generate the key
+          ansible.builtin.debug:
+            msg: mldsa44-ed25519 is not supported here
+
+    - name: Read the public key, if any
+      ansible.builtin.command: cat /tmp/ssh_host_mldsa44_ed25519_key.pub
+      register: named
+      changed_when: false
+      failed_when: false
+
+    - name: Verify the PQC key where OpenSSH supports it
+      tags: tests::verify
+      ansible.builtin.assert:
+        that: >-
+          'ssh-mldsa44-ed25519' not in keytypes.stdout_lines
+          or named.stdout.startswith('ssh-mldsa44-ed25519 ')
+
     - name: "Restore configuration files"
       ansible.builtin.include_tasks: tasks/restore.yml

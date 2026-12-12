@@ -465,6 +465,9 @@ sshd_explicit_host_keys:
   - {path: /etc/ssh/ssh_host_newalgo_ed25519_key, type: newalgo-ed25519}
 ```
 
+Keys named by `HostKey` instead of `sshd_explicit_host_keys` get their type
+from the file name, so include the type name in it (`-` or `_`).
+
 To add it to the role for good:
 
 1. Add one line to `__sshd_hostkey_types_builtin` in `vars/main.yml`.

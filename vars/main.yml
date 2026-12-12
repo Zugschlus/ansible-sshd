@@ -84,6 +84,12 @@ __sshd_hostkey_types_builtin:
 __sshd_hostkey_types: >-
   {{ __sshd_hostkey_types_builtin | combine(sshd_explicit_host_key_types) }}
 
+# Used to guess the type from the file name of keys named by HostKey. Reverse
+# sorting puts longer names before their prefixes, - and _ are equivalent
+__sshd_hostkey_type_regex: >-
+  ({{ (__sshd_hostkey_types.keys() | list + ['dsa']) | sort(reverse=true)
+      | map('replace', '-', '[-_]') | join('|') }})
+
 # The list of hostkeys to check when there are none listed in configuration file.
 # This is usually the case when the selection is up to the OpenSSH defaults or
 # drop-in directory is used.
