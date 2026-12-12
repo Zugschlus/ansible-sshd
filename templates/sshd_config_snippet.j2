@@ -158,7 +158,11 @@ Match {{ match["Condition"] }}
 {{ body_option("AddressFamily",sshd_AddressFamily) -}}
 {{ body_option("ListenAddress",sshd_ListenAddress) -}}
 {{ body_option("Protocol",sshd_Protocol) -}}
+{% if __sshd_explicit_active | bool %}
+{{ body_option("HostKey",__sshd_explicit_listed) -}}
+{% else %}
 {{ body_option("HostKey",sshd_HostKey) -}}
+{% endif %}
 {{ body_option("AcceptEnv",sshd_AcceptEnv) -}}
 {{ body_option("AgentSocketPath",sshd_AgentSocketPath) -}}
 {{ body_option("AllowAgentForwarding",sshd_AllowAgentForwarding) -}}

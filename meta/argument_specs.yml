@@ -277,6 +277,12 @@ argument_specs:
           are configured. Accepts `false` or an empty list to skip
           the check, or a list of host key paths such as
           `/etc/ssh/ssh_host_rsa_key`.
+      sshd_explicit_host_keys:
+        type: raw
+        default: []
+        description: >
+          List of host keys. Each item has `path`, `type`, `bits` and
+          `state` (`present` or `dontlist`).
       sshd_hostkey_owner:
         type: str
         default: "{{ __sshd_hostkey_owner }}"

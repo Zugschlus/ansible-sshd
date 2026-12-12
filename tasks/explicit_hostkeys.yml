@@ -1,0 +1,34 @@
+---
+- name: Generate missing explicit host keys
+  ansible.builtin.command:
+    argv: >-
+      {{ ['ssh-keygen', '-q', '-t', item.type]
+         + (['-b', item.bits | string] if item.bits is defined else [])
+         + ['-f', item.path, '-C', '', '-N', ''] }}
+    creates: "{{ item.path }}"
+  loop: "{{ sshd_explicit_host_keys }}"
+  when: item.state | d('present') == 'present'
+
+- name: Start the list of host keys
+  ansible.builtin.set_fact:
+    __sshd_explicit_listed: []
+
+- name: Append the present host keys
+  ansible.builtin.set_fact:
+    __sshd_explicit_listed: "{{ __sshd_explicit_listed + [item.path] }}"
+  loop: "{{ sshd_explicit_host_keys }}"
+  when: item.state | d('present') == 'present'
+
+- name: Assert that there is at least one host key to list
+  ansible.builtin.assert:
+    that: __sshd_explicit_listed | length > 0
+    fail_msg: sshd_explicit_host_keys does not contain a key to list
+  when: __sshd_explicit_active | bool
+
+- name: Ensure explicit host keys have expected permissions
+  ansible.builtin.file:
+    path: "{{ item }}"
+    owner: "{{ sshd_hostkey_owner }}"
+    group: "{{ sshd_hostkey_group }}"
+    mode: "{{ sshd_hostkey_mode }}"
+  loop: "{{ __sshd_explicit_listed }}"
