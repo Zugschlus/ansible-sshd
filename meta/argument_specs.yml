@@ -282,7 +282,8 @@ argument_specs:
         default: []
         description: >
           List of host keys. Each item has `path`, `type`, `bits` and
-          `state` (`present`, `retiring` or `dontlist`).
+          `state` (`present`,
+          `retiring`, `absent` or `dontlist`).
       sshd_hostkey_owner:
         type: str
         default: "{{ __sshd_hostkey_owner }}"
