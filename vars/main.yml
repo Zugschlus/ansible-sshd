@@ -73,6 +73,17 @@ __sshd_explicit_active: >-
   {{ sshd_explicit_host_keys | length > 0 and sshd_HostKey is not defined
      and __sshd_config['HostKey'] is not defined }}
 
+# Host key types. The name is the argument of `ssh-keygen -t`. bits is "none"
+# (the type takes no size), "required" or a list of allowed sizes.
+# To add an algorithm, see "Adding a new host key algorithm" in README.md
+__sshd_hostkey_types_builtin:
+  rsa: {bits: required}
+  ecdsa: {bits: [256, 384, 521]}
+  ed25519: {bits: none}
+  mldsa44-ed25519: {bits: none}  # OpenSSH 10.6 or later
+__sshd_hostkey_types: >-
+  {{ __sshd_hostkey_types_builtin | combine(sshd_explicit_host_key_types) }}
+
 # The list of hostkeys to check when there are none listed in configuration file.
 # This is usually the case when the selection is up to the OpenSSH defaults or
 # drop-in directory is used.

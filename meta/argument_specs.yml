@@ -284,6 +284,12 @@ argument_specs:
           List of host keys. Each item has `path`, `type`, `bits` and
           `state` (`present`,
           `retiring`, `absent` or `dontlist`).
+      sshd_explicit_host_key_types:
+        type: raw
+        default: {}
+        description: >
+          Additional host key types, mapping the `ssh-keygen -t` name to
+          `bits` (`none`, `required` or a list of sizes).
       sshd_hostkey_owner:
         type: str
         default: "{{ __sshd_hostkey_owner }}"

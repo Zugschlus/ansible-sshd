@@ -100,6 +100,9 @@ sshd_verify_hostkeys: "auto"
 # Items: path (required), type, bits, state (present, retiring, absent, dontlist)
 sshd_explicit_host_keys: []
 
+# Additional host key types for sshd_explicit_host_keys, see README.md
+sshd_explicit_host_key_types: {}
+
 sshd_hostkey_owner: "{{ __sshd_hostkey_owner }}"
 sshd_hostkey_group: "{{ __sshd_hostkey_group }}"
 sshd_hostkey_mode: "{{ __sshd_hostkey_mode }}"

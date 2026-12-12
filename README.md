@@ -434,8 +434,9 @@ behaviour. If not empty, it determines the `HostKey` lines and
 `sshd_HostKey` or `sshd_config`, that setting wins.
 
 * `path`: absolute path of the private key (required)
-* `type`: `rsa`, `ecdsa` or `ed25519` (required for `present`)
-* `bits`: required for RSA; 256, 384 or 521 for ECDSA
+* `type`: `rsa`, `ecdsa`, `ed25519` or `mldsa44-ed25519` (required for
+  `present`), see below for more
+* `bits`: required for RSA; 256, 384 or 521 for ECDSA; not allowed otherwise
 * `state`:
   * `present` (default): generate if missing, and list
   * `retiring`: list if it exists, never generate; listed before `present` keys
@@ -446,6 +447,34 @@ behaviour. If not empty, it determines the `HostKey` lines and
 
 Existing files are never regenerated, even if they do not match `type` and
 `bits`. Use a new file name for a new key.
+
+#### Adding a new host key algorithm
+
+The name of a type is what `ssh-keygen -t` expects, which is not always the
+name of the public key algorithm (`ssh-mldsa44-ed25519` is generated with
+`-t mldsa44-ed25519`). The target host's OpenSSH must support it, check with
+`ssh -Q key`. There is no check per host: on an older OpenSSH, key generation
+fails, so only list the key for hosts that support it.
+
+To use a new type right away, declare it in the inventory:
+
+```yaml
+sshd_explicit_host_key_types:
+  newalgo-ed25519: {bits: none}   # or "required", or a list such as [3, 5]
+sshd_explicit_host_keys:
+  - {path: /etc/ssh/ssh_host_newalgo_ed25519_key, type: newalgo-ed25519}
+```
+
+To add it to the role for good:
+
+1. Add one line to `__sshd_hostkey_types_builtin` in `vars/main.yml`.
+2. Name it in the `type` list above.
+3. Extend `tests/tests_hostkeys_explicit_types.yml`.
+
+Also check `HostKeyAlgorithms`, if you restrict it, and your clients. A new
+type does not help a client that cannot verify it, so keep a classical key
+listed during the transition. This mechanism assumes that `ssh-keygen -t`,
+an optional `-b` and one private key file with a `.pub` file are enough.
 
 #### sshd_hostkey_owner, sshd_hostkey_group, sshd_hostkey_mode
 
