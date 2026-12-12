@@ -9,9 +9,21 @@
   loop: "{{ sshd_explicit_host_keys }}"
   when: item.state | d('present') == 'present'
 
-- name: Start the list of host keys
+- name: Check which retiring host keys exist
+  ansible.builtin.stat:
+    path: "{{ item.path }}"
+  register: __sshd_retiring_stat
+  loop: "{{ sshd_explicit_host_keys }}"
+  when: item.state | d('present') == 'retiring'
+
+# sshd uses the first key of each type, so retiring keys must come first
+- name: Start the list of host keys with the existing retiring ones
   ansible.builtin.set_fact:
-    __sshd_explicit_listed: []
+    __sshd_explicit_listed: >-
+      {{ __sshd_retiring_stat.results
+         | selectattr('stat', 'defined')
+         | selectattr('stat.exists')
+         | map(attribute='item.path') | list }}
 
 - name: Append the present host keys
   ansible.builtin.set_fact:
@@ -22,7 +34,7 @@
 - name: Assert that there is at least one host key to list
   ansible.builtin.assert:
     that: __sshd_explicit_listed | length > 0
-    fail_msg: sshd_explicit_host_keys does not contain a key to list
+    fail_msg: sshd_explicit_host_keys has no present key and no existing retiring key
   when: __sshd_explicit_active | bool
 
 - name: Ensure explicit host keys have expected permissions
