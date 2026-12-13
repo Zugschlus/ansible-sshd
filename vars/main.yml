@@ -68,6 +68,24 @@ __sshd_vendor_main_config_file: ~
 
 __sshd_drop_in_dir_mode: "0755"
 
+# explicit_host_keys is resolved like other options: sshd_explicit_host_keys wins
+# over the sshd_config / sshd dictionary. It is not written to sshd_config.
+# Only null means "no keys", any other value is passed on and validated. Older
+# Ansible turns a null template result into an empty string, so it is tested
+# for separately.
+__sshd_explicit_host_keys_is_null: >-
+  {{ (sshd_explicit_host_keys if sshd_explicit_host_keys is defined
+      else __sshd_config['explicit_host_keys'] | default(none)) is none }}
+__sshd_explicit_host_keys: >-
+  {{ [] if __sshd_explicit_host_keys_is_null | bool
+     else (sshd_explicit_host_keys if sshd_explicit_host_keys is defined
+           else __sshd_config['explicit_host_keys']) }}
+
+# Another HostKey setting wins over __sshd_explicit_host_keys
+__sshd_explicit_active: >-
+  {{ __sshd_explicit_host_keys | length > 0 and sshd_HostKey is not defined
+     and __sshd_config['HostKey'] is not defined }}
+
 # The list of hostkeys to check when there are none listed in configuration file.
 # This is usually the case when the selection is up to the OpenSSH defaults or
 # drop-in directory is used.
