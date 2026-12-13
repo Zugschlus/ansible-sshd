@@ -470,17 +470,7 @@ so give the complete list wherever you override it. `ExplicitHostKeys` is not
 an sshd option: the role turns it into HostKey lines instead of copying it
 to sshd_config
 
-* `path`: absolute path of the private key (required)
-* `type`: `rsa`, `ecdsa`, `ed25519` or `mldsa44-ed25519` (required for
-  `present`), see below for more
-* `bits`: required for RSA; 256, 384 or 521 for ECDSA; not allowed otherwise
-* `state`:
-  * `present` (default): generate if missing, and list
-  * `retiring`: list if it exists, never generate; listed before `present` keys
-    because sshd uses the first key of each type
-  * `absent`: do not list, and delete the private and public key (unless a
-    winning `HostKey` setting names it)
-  * `dontlist`: do not list, keep the files
+##### Items
 
 * `path`: absolute path of the private key (required). The public key is
   `path` with `.pub` appended.
